@@ -134,8 +134,10 @@ async needsScan(filePath: string): Promise<boolean> {
 ```
 [INFO] Scan strategy: FULL (no history)
 [INFO] Scan scope [/path/to/project]: **/src/main/java/**/*.java
-[INFO] Scan complete. Mode: FULL, Scanned 50 files, 0 skipped
+[INFO] Scan complete. Mode: FULL, Scanned 50 files, Skipped 0 files, 12 files with endpoints, total 120 endpoints
 ```
+
+> 日志中的 `history` 指当前 Extension Host 会话内的内存扫描记录，不会跨进程保存；首次激活时为空，因此首轮按 FULL 处理。完整日志还会输出含端点的文件数与端点总数。
 
 ## 兼容性
 

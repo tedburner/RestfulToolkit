@@ -7,52 +7,59 @@
 
 **English** | [中文](README_CN.md)
 
-RestfulToolkit is a VS Code extension for finding, navigating, and copying RESTful API endpoints in Java/Kotlin Spring MVC, Spring Boot, and JAX-RS projects.
+RestfulToolkit brings the REST endpoint workflow from IntelliJ IDEA to VS Code. It keeps an index of every REST endpoint declared in your Java/Kotlin Spring MVC, Spring Boot, and JAX-RS controllers, so you can search an endpoint and jump straight to its source, copy its parameters, or turn it into a ready-to-send URL or cURL command — without starting the application or leaving the editor.
 
-It scans controller annotations, builds a searchable endpoint index, and lets you jump to source code, copy request parameters, generate full URLs/cURL commands, or create DTO classes from JSON without leaving VS Code.
+Everything runs locally against your source files. No server, annotation processor, or build step is required.
 
-## Highlights
+## Features
 
 | Capability | What it does |
 |------------|--------------|
-| Endpoint search | Search by URL path, class name, method name, HTTP method, camelCase acronym, or multiple words; available while background indexing runs |
-| Source navigation | Jump from a QuickPick result to the exact controller annotation line |
-| Parameter copy | Copy endpoint parameters as URL Params, JSON Body, Form Data, or x-www-form-urlencoded |
-| DTO expansion | Expand nested request DTO fields (including Java `record`s) up to 3 levels while skipping `static`, `transient`, and `@JsonIgnore` fields |
-| URL and cURL copy | Generate slash-safe full URLs and cURL commands with headers, query params, and request bodies |
-| Consistent route metadata | Search and copy share route parsing; pathless Spring mappings use the class path or root path |
-| Base URL detection | Read Spring configuration (`spring.profiles.active`, nearest sub-module) asynchronously through an event-invalidated in-memory cache |
-| JSON to DTO | Generate Java/Kotlin DTO classes from selected JSON or clipboard JSON |
-| Realtime updates | Watch Java/Kotlin files, honor workspace-relative exclusions, and atomically replace endpoints only after scan metadata remains stable |
+| Endpoint search | Find endpoints by URL path, controller class, method name, HTTP method, camelCase acronym, or several words at once. Search works even while the initial index is still building. |
+| Source navigation | Jump from a search result directly to the annotation line that declares the endpoint. |
+| Request parameters | Copy an endpoint's parameters as URL query params, a JSON body, form data, or an `x-www-form-urlencoded` body. |
+| DTO field expansion | Expand `@RequestBody` / `@ModelAttribute` DTOs (including Java `record`s) up to three levels deep, skipping `static`, `transient`, and `@JsonIgnore` members. |
+| Full URL | Build a complete URL with the correct base URL, context path, and query placeholders. |
+| cURL command | Generate a `curl` command with method, headers, query params, and body — ready to import into Postman, Bruno, or Insomnia. |
+| Base URL detection | Read the host and port from Spring configuration (`application.yml`, `application.properties`, profiles, and multi-module layouts) automatically. |
+| JSON to DTO | Generate Java or Kotlin DTO classes from selected JSON or clipboard content. |
+| Live updates | Saving a controller or DTO refreshes the affected endpoints automatically. |
 
 ## Supported Projects
 
 ### Frameworks
 
 - Spring MVC / Spring Boot
-- JAX-RS with `javax.ws.rs` or `jakarta.ws.rs`
+- JAX-RS (`javax.ws.rs` or `jakarta.ws.rs`)
 
-### File Types
+### File types
 
-- Java: `*.java`
-- Kotlin: `*.kt`
+- Java (`*.java`)
+- Kotlin (`*.kt`)
 
-### Endpoint Annotations
+### Endpoint annotations
 
 | Framework | Supported annotations |
 |-----------|-----------------------|
 | Spring | `@RequestMapping`, `@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping`, `@PatchMapping` |
 | JAX-RS | `@Path`, `@GET`, `@POST`, `@PUT`, `@DELETE`, `@PATCH` |
 
-Multi-path annotations such as `@GetMapping({"/users", "/list"})` are split into separate endpoints.
+Annotations that declare multiple paths, such as `@GetMapping({"/users", "/list"})`, are indexed as separate endpoints.
+
+## Requirements
+
+- VS Code 1.74 or newer
+- A workspace containing Java or Kotlin source files
 
 ## Installation
 
-Install from the VS Code Extensions view:
+Install from the Visual Studio Marketplace:
 
-1. Open Extensions with `Ctrl+Shift+X`.
-2. Search for `RestfulToolkit`.
-3. Click Install.
+1. Open the Extensions view with `Ctrl+Shift+X`.
+2. Search for **RestfulToolkit** published by **kiturone**, or use the direct link: <https://marketplace.visualstudio.com/items?itemName=kiturone.restful-toolkit>.
+3. Click **Install**.
+
+> Several similarly named REST extensions exist in the Marketplace. Make sure the publisher is `kiturone`.
 
 From source:
 
@@ -67,50 +74,48 @@ Then press `F5` in VS Code to launch the Extension Development Host.
 
 ## Usage
 
-### Search Endpoints
+### Search endpoints
 
-Open the command:
+Run the command from the Command Palette or with a shortcut:
 
 - Command Palette: `RestfulToolkit: Search REST Endpoints`
 - Windows/Linux: `Ctrl+Alt+N` or `Ctrl+\`
 - macOS: `Cmd+Alt+N` or `Cmd+\`
 
-Search supports:
+Search understands:
 
 - Path fragments: `users`
 - HTTP methods: `post`
-- Multiple words: `post create`
-- camelCase acronyms: `dtc` for `DataTransferController`
+- Several words: `post create`
+- camelCase acronyms: `dtc` matches `DataTransferController`
 
-Commands are registered before the initial scan finishes. If search opens during background indexing, QuickPick shows the endpoints discovered so far with an indexing indicator. When indexing completes, it refreshes the current query; if no endpoints were found, it closes and shows the normal empty-index warning. Initial and filtered results both respect `restfulToolkit.maxResults`.
+You can open search while the workspace is still being indexed: results already discovered are shown immediately and refresh automatically when indexing finishes. The number of results is controlled by `restfulToolkit.maxResults`.
 
-Search keeps its existing matching and ranking behavior while processing repeated text terms only once in memory.
+### Copy endpoint parameters
 
-### Copy Endpoint Parameters
+In a Java or Kotlin editor, right-click a controller method (or place the cursor inside it) and choose `RestfulToolkit: Copy Endpoint Parameters`.
 
-Right-click a controller method and choose `RestfulToolkit: Copy Endpoint Parameters`.
+Supported parameter annotations:
 
-Supported parameter sources:
-
-| Framework | Supported parameter annotations |
-|-----------|---------------------------------|
+| Framework | Annotations |
+|-----------|-------------|
 | Spring | `@RequestParam`, `@PathVariable`, `@RequestBody`, `@RequestPart`, `@ModelAttribute`, `@RequestHeader` |
 | JAX-RS | `@PathParam`, `@QueryParam`, `@FormParam`, `@HeaderParam` |
 
-Output formats:
+Available formats:
 
 - URL Params
 - JSON Body
 - Form Data
 - x-www-form-urlencoded
 
-`@RequestBody` and `@ModelAttribute` DTOs (including Java `record` components) are expanded when their fields can be resolved in the workspace, skipping `static`, `transient`, and `@JsonIgnore` members. Validation annotations (`@Valid`, `@NotBlank`, etc.), `name = "..."`, arrays, and multi-argument generics are supported. Repeated sibling DTO types expand independently, while cycles stay bounded.
+`@RequestBody` and `@ModelAttribute` DTOs (including Java `record` components) are expanded into their fields when the DTO class can be resolved in the workspace, skipping `static`, `transient`, and `@JsonIgnore` members. Validation annotations (`@Valid`, `@NotBlank`, and similar), `@RequestParam(name = "...")`, arrays, varargs, and multi-argument generics are all handled. When `restfulToolkit.copyNameFormat` is not set, the naming style is inferred from the parameter names.
 
-### Copy Full URL
+### Copy full URL
 
-Right-click an endpoint and choose `RestfulToolkit: Copy Full URL`.
+In a Java or Kotlin editor, right-click an endpoint method and choose `RestfulToolkit: Copy Full URL`.
 
-If a Spring mapping declares multiple paths, the copy commands use the first path declared in source order. Endpoint search still indexes every declared path separately.
+If a Spring mapping declares several paths, the copy commands use the first path declared in the source; search still lists every declared path as its own endpoint.
 
 Example output:
 
@@ -122,16 +127,14 @@ Base URL resolution order:
 
 1. `restfulToolkit.baseUrl` VS Code setting
 2. `.restful-toolkit.json` in the resource's workspace folder
-3. Spring config files such as `application.yml`, `application.properties`, `bootstrap.yml`, and profile files (honoring `spring.profiles.active` and preferring the nearest module in multi-module projects)
-4. Default `http://localhost:8080`
+3. Spring configuration files such as `application.yml`, `application.properties`, `bootstrap.yml`, and profile-specific files (honoring `spring.profiles.active` and preferring the nearest module in multi-module projects)
+4. Fallback `http://localhost:8080`
 
-Detected values remain in Extension Host memory only. Creating, changing, or deleting a supported Spring configuration file invalidates the owning workspace cache. Changes to `.restful-toolkit.json` reload settings and refresh endpoints; multi-root projects resolve Base URL and `maxResults` for the active resource's folder.
+Detected values are kept in memory for the session and refreshed when a relevant Spring configuration file is created, edited, or deleted. In multi-root workspaces, the base URL and `maxResults` come from the folder of the file being acted on.
 
 ### Copy as cURL
 
-Right-click an endpoint and choose `RestfulToolkit: Copy as cURL`.
-
-For Spring form requests, `@RequestParam` is placed in the form body by default; its annotation does not distinguish form fields from URL query parameters.
+In a Java or Kotlin editor, right-click an endpoint method and choose `RestfulToolkit: Copy as cURL`.
 
 Example output:
 
@@ -139,36 +142,47 @@ Example output:
 curl -X POST 'http://localhost:8080/api/users' -H 'Content-Type: application/json' -d '{"name": "", "email": ""}'
 ```
 
-The command includes the HTTP method, full URL, headers, and request body where applicable. The result can be imported into Postman, Bruno, or Insomnia.
+The command includes the HTTP method, full URL, headers, and body where applicable. For Spring form requests, `@RequestParam` fields are placed in the form body by default, because the annotation alone does not distinguish form fields from URL query parameters.
 
-### Generate DTO Class from JSON
+### Generate DTO class from JSON
 
-Right-click a folder in Explorer and choose `RestfulToolkit: Generate DTO Class from JSON`.
+Right-click a folder in the Explorer and choose `RestfulToolkit: Generate DTO Class from JSON`.
 
-The generator supports:
+The generator reads JSON from the current selection or the clipboard and supports:
 
 - Java and Kotlin output
 - Nested objects and arrays
-- `@JsonProperty` for original JSON keys
-- Optional Lombok mode for Java DTOs
+- `@JsonProperty` to preserve original JSON keys
+- Optional Lombok mode (`@Data`) for Java DTOs
+
+### Refresh endpoints
+
+Run `RestfulToolkit: Refresh Endpoints (Incremental/Full)` and pick a mode:
+
+- **Incremental** — re-scans only files that changed since the last scan. This is the usual choice.
+- **Full** — re-scans every matched file. Use it after changing `scanPaths`, or when results look incomplete.
+
+### Create a project config file
+
+Run `RestfulToolkit: Create Project Config File` to create `.restful-toolkit.json` in the workspace folder root. In a multi-root workspace, you choose which folder receives the file.
 
 ## Configuration
 
 RestfulToolkit reads configuration from three levels, in priority order:
 
 1. VS Code workspace settings
-2. `.restful-toolkit.json` in the workspace root
+2. `.restful-toolkit.json` in the workspace folder root
 3. Built-in defaults
 
 | VS Code setting | Type | Default | Description |
 |-----------------|------|---------|-------------|
-| `restfulToolkit.scanPaths` | `array` | `["**/src/main/java/**/*.java", "**/src/main/kotlin/**/*.kt"]` | Glob patterns to scan |
-| `restfulToolkit.excludePaths` | `array` | `["**/src/test/**", "**/target/**", "**/build/**", ...]` | Glob patterns to exclude; watcher matching is relative to each containing workspace folder |
-| `restfulToolkit.maxResults` | `number` | `100` | Maximum search results, clamped to 1-1000 |
-| `restfulToolkit.copyNameFormat` | `string` | `"camelCase"` | Explicit copied parameter naming style (`camelCase` or `snake_case`); auto-detected from parameter names when not explicitly set |
-| `restfulToolkit.baseUrl` | `string` | `""` | Base URL for URL/cURL generation; empty means auto-detect |
+| `restfulToolkit.scanPaths` | `array` | `["**/src/main/java/**/*.java", "**/src/main/kotlin/**/*.kt"]` | Glob patterns of files to scan. |
+| `restfulToolkit.excludePaths` | `array` | `["**/src/test/**", "**/target/**", "**/build/**", "**/.gradle/**", "**/node_modules/**"]` | Glob patterns to skip. Patterns are matched relative to the containing workspace folder, so `module/build/**` also works. |
+| `restfulToolkit.maxResults` | `number` | `100` | Maximum number of search results, clamped to 1–1000. |
+| `restfulToolkit.copyNameFormat` | `string` | not set | Force the naming style used when copying parameters: `camelCase` or `snake_case`. When unset, the style is inferred from the parameter names. |
+| `restfulToolkit.baseUrl` | `string` | `""` | Base URL for generated URLs and cURL commands. Leave empty to detect it from Spring configuration. |
 
-Project config example:
+`.restful-toolkit.json` accepts the same keys (without the `restfulToolkit.` prefix), including `baseUrl` and `copyNameFormat`:
 
 ```json
 {
@@ -185,27 +199,29 @@ Project config example:
 }
 ```
 
+Changes to `.restful-toolkit.json` reload settings and refresh endpoints automatically. In multi-root workspaces, each folder uses its own `.restful-toolkit.json`.
+
 ## Known Limitations
 
-- Does not detect endpoints inherited from parent classes.
-- Does not resolve route placeholders such as `${api.path}`.
-- Does not detect routes registered through `@Configuration` classes.
-- Kotlin string template support is limited.
-- Endpoints declared as Kotlin expression bodies (`fun e() = service()`) are not detected.
-- JAX-RS methods with nested generic return types (e.g. `Map<String, List<String>>`) are not detected; single-level generics are unaffected.
+- Endpoints inherited from parent classes are not detected.
+- Route placeholders such as `${api.path}` are not resolved.
+- Routes registered through `@Configuration` classes are not detected.
+- Kotlin string templates are only partially supported.
+- Kotlin expression-body functions (`fun e() = service()`) are not detected.
+- JAX-RS methods with nested generic return types such as `Map<String, List<String>>` are not detected; single-level generics are supported.
 - Conditional annotations such as `@ConditionalOnProperty` are not evaluated.
 
-Expected endpoint detection accuracy is about 80-85% for typical Spring Boot projects.
+Detection targets annotation-declared controller methods. Projects that register routes programmatically or through custom meta-annotations may see partial results.
 
 ## Troubleshooting
 
 | Problem | What to try |
 |---------|-------------|
-| No endpoints found | Check `scanPaths`, then run `RestfulToolkit: Refresh Endpoints` and choose a full refresh |
-| Generated URL has the wrong host or port | Set `restfulToolkit.baseUrl`, or check `application.yml` / `application.properties` |
-| DTO fields are not expanded | Make sure the DTO class is in the workspace and imported by the controller source file |
-| Search results look stale | Run `RestfulToolkit: Refresh Endpoints` |
-| Need diagnostics | Open the Output panel and select the RestfulToolkit channel |
+| No endpoints found | Check `restfulToolkit.scanPaths` (or `scanPaths` in `.restful-toolkit.json`), then run a **Full** refresh. |
+| Generated URL has the wrong host or port | Set `restfulToolkit.baseUrl`, or check `application.yml` / `application.properties`. |
+| DTO fields are not expanded | Make sure the DTO class is in the workspace and imported by the controller file. |
+| Search results look stale | Run a **Full** refresh. |
+| Need diagnostics | Open the Output panel and select the **RestfulToolkit** channel. |
 
 ## Development
 
@@ -237,7 +253,12 @@ node src/test/scripts/test-json-to-class.js
 - Spring Boot Actuator integration
 - HTTP request execution inside VS Code
 - Services tree view
-- Better inheritance and configuration-class route support
+- Inherited routes and `@Configuration`-class route registration
+- Cross-session index persistence
+
+## Feedback
+
+Questions, bug reports, and feature requests are welcome in [GitHub Issues](https://github.com/tedburner/RestfulToolkit/issues).
 
 ## License
 

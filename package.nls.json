@@ -5,5 +5,12 @@
   "command.copyEndpointParameters.title": "Copy Endpoint Parameters",
   "command.copyUrl.title": "Copy Full URL",
   "command.copyCurl.title": "Copy as cURL",
-  "command.jsonToClassInFolder.title": "Generate DTO Class from JSON"
+  "command.jsonToClassInFolder.title": "Generate DTO Class from JSON",
+  "config.scanPaths.description": "Glob patterns for scanning Java/Kotlin sources. Handles single-module and multi-module Maven/Gradle projects. Can also be set in .restful-toolkit.json.",
+  "config.excludePaths.description": "Glob patterns to exclude from scanning, matched relative to each workspace folder. Can also be set in .restful-toolkit.json.",
+  "config.maxResults.description": "Maximum number of endpoints shown in search results (1-1000).",
+  "config.copyNameFormat.description": "Naming style for copied parameter names. When left unset, the style is inferred from the parameter names.",
+  "config.copyNameFormat.camelCase": "camelCase (for example, userName)",
+  "config.copyNameFormat.snake_case": "snake_case (for example, user_name)",
+  "config.baseUrl.description": "Base URL for generated URLs and cURL commands (for example, http://localhost:8080). Leave empty to detect it from Spring configuration."
 }

@@ -38,7 +38,7 @@
 
 - [x] 6.1 运行 `npm run compile`、`npm run lint`、`npm test`，以及参数、端点、URL/cURL、JSON-to-class 和 Marketplace 统计脚本
 - [x] 6.2 运行 `npm run build` 并检查打包包含规则，确保测试、OpenSpec、source map 和声明文件继续被排除
-- [x] 6.3 执行 neat-freak，同步 `AGENTS.md`、`CHANGELOG.md`、README、`docs/OPTIMIZATION_PLAN.md`、`docs/INCREMENTAL_SCAN.md` 和 `docs/DOCUMENTATION_MANIFEST.md`
+- [x] 6.3 执行 neat-freak，同步 `AGENTS.md`、`CHANGELOG.md`、README、`docs/archive/OPTIMIZATION_PLAN.md`、`docs/INCREMENTAL_SCAN.md` 和 `docs/DOCUMENTATION_MANIFEST.md`
 - [x] 6.4 对照最终实现回读已保存的规格和文档，并确认全部 OpenSpec 任务已勾选
 
 ## 7. Code Review 并发安全加固

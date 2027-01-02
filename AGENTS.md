@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本文件为 Codex (Codex.ai/code) 提供在本仓库工作的指导。
+本文件为本仓库所有 AI 编码 Agent（Codex、Claude Code 等）提供工作指导，是唯一维护源；`CLAUDE.md` 仅为指向本文件的入口。
 
 ## 项目概述
 
@@ -244,8 +244,8 @@ src/test/                 # Mocha 与自动化验证
 ### 自动同步文档
 
 每次完成代码变更后，必须自动执行 `/neat-freak`，更新以下文件以保持知识体系一致：
-- **AGENTS.md** — Agent 开发指导（路由、架构、已知限制）
-- **CLAUDE.md** — 与 AGENTS.md 内容相同源的镜像（仅标题、导语和同步清单自指三处按平台不同），改动 AGENTS.md 时必须同步
+- **AGENTS.md** — Agent 开发指导（路由、架构、已知限制），所有 Agent 共用这一份
+- **CLAUDE.md** — 仅作 Claude Code 的入口引用 AGENTS.md，不保存副本，改动 AGENTS.md 时无需同步
 - **CHANGELOG.md** — 版本变更日志
 - **README.md / README_CN.md** — 功能描述、已知限制、路线图
 - **docs/DOCUMENTATION_MANIFEST.md** — 目录与文档清单

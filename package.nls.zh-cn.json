@@ -5,5 +5,12 @@
   "command.copyEndpointParameters.title": "复制接口参数",
   "command.copyUrl.title": "复制完整 URL",
   "command.copyCurl.title": "复制为 cURL 命令",
-  "command.jsonToClassInFolder.title": "从 JSON 生成 DTO 类"
+  "command.jsonToClassInFolder.title": "从 JSON 生成 DTO 类",
+  "config.scanPaths.description": "需要扫描的 Java/Kotlin 源码 glob 模式，自动支持单模块和多模块 Maven/Gradle 项目。也可以在 .restful-toolkit.json 中配置。",
+  "config.excludePaths.description": "扫描时排除的 glob 模式，按文件所属工作区的相对路径匹配。也可以在 .restful-toolkit.json 中配置。",
+  "config.maxResults.description": "搜索结果中最多展示的端点数量（1-1000）。",
+  "config.copyNameFormat.description": "复制参数名时使用的命名风格；未显式设置时按参数名自动推断。",
+  "config.copyNameFormat.camelCase": "camelCase（例如 userName）",
+  "config.copyNameFormat.snake_case": "snake_case（例如 user_name）",
+  "config.baseUrl.description": "生成 URL 和 cURL 命令时使用的 Base URL（例如 http://localhost:8080）。留空则从 Spring 配置自动检测。"
 }

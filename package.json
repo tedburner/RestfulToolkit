@@ -1,10 +1,14 @@
 {
   "name": "restful-toolkit",
   "displayName": "RestfulToolkit",
-  "description": "VS Code extension for searching and navigating RESTful API endpoints in Java/Kotlin Spring and JAX-RS projects",
+  "description": "Search and navigate REST endpoints in Java/Kotlin Spring Boot and JAX-RS projects. Jump to source, copy URL, cURL or request parameters, and generate DTOs from JSON.",
   "version": "0.0.11",
   "publisher": "kiturone",
   "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#1f2937",
+    "theme": "dark"
+  },
   "engines": {
     "vscode": "^1.74.0"
   },
@@ -16,12 +20,21 @@
     "java",
     "kotlin",
     "spring",
+    "spring-boot",
+    "springboot",
     "jax-rs",
+    "jaxrs",
+    "jakarta",
+    "javax",
+    "controller",
+    "mapping",
     "rest",
     "restful",
     "api",
     "endpoints",
-    "search"
+    "search",
+    "http-client",
+    "rest-client"
   ],
   "activationEvents": [
     "onLanguage:java",
@@ -91,7 +104,7 @@
             "**/src/main/java/**/*.java",
             "**/src/main/kotlin/**/*.kt"
           ],
-          "description": "Glob patterns for scanning Java/Kotlin files. Automatically supports single-module and multi-module Maven/Gradle projects. Can also be configured via .restful-toolkit.json in project root"
+          "description": "%config.scanPaths.description%"
         },
         "restfulToolkit.excludePaths": {
           "type": "array",
@@ -102,25 +115,29 @@
             "**/.gradle/**",
             "**/node_modules/**"
           ],
-          "description": "Glob patterns to exclude from scanning. Can also be configured via .restful-toolkit.json"
+          "description": "%config.excludePaths.description%"
         },
         "restfulToolkit.maxResults": {
           "type": "number",
           "default": 100,
           "minimum": 1,
           "maximum": 1000,
-          "description": "Maximum number of search results to display"
+          "description": "%config.maxResults.description%"
         },
         "restfulToolkit.copyNameFormat": {
           "type": "string",
           "enum": ["camelCase", "snake_case"],
+          "enumDescriptions": [
+            "%config.copyNameFormat.camelCase%",
+            "%config.copyNameFormat.snake_case%"
+          ],
           "default": "camelCase",
-          "description": "Default name format for copied parameter names"
+          "description": "%config.copyNameFormat.description%"
         },
         "restfulToolkit.baseUrl": {
           "type": "string",
           "default": "",
-          "description": "Base URL for generated URLs and cURL commands (e.g., http://localhost:8080). Overrides auto-detected values."
+          "description": "%config.baseUrl.description%"
         }
       }
     },

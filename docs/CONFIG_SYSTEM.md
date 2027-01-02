@@ -1,29 +1,20 @@
 # RestfulToolkit 配置系统
 
-## 📋 配置优先级
+## 优先级
 
-RestfulToolkit 支持多种配置方式，优先级如下：
+RestfulToolkit 按以下顺序解析每个配置项，先命中者生效：
 
-### 优先级顺序
-
-1. **VS Code Workspace Settings**（最高优先级）
+1. **VS Code 设置**（`restfulToolkit.*`，仅显式写入的值生效）
 2. **项目配置文件** `.restful-toolkit.json`
-3. **默认配置**（最低优先级）
+3. **内置默认值**（`src/config/ScanConfig.ts` 的 `DEFAULT_CONFIG`，也是 `package.json` 中默认值的来源）
 
----
+`maxResults`、`baseUrl`、`copyNameFormat` 等标量设置按当前资源所属的工作区文件夹解析；多根工作区中 `scanPaths` / `excludePaths` 按每个根目录独立合成，互不合并。
 
-## ⚙️ 配置方式
+## 配置方式
 
-### 方式 1：VS Code Settings（推荐）
+### VS Code 设置
 
-**快速配置**：
-1. 按 `Ctrl+,` 打开设置
-2. 搜索 "restfulToolkit"
-3. 修改配置项
-
-**或直接编辑 settings.json**：
-
-按 `Ctrl+Shift+P` → 输入 "Preferences: Open Settings (JSON)"
+按 `Ctrl+,` 打开设置并搜索 `restfulToolkit`，或编辑 `settings.json`：
 
 ```json
 {
@@ -34,21 +25,25 @@ RestfulToolkit 支持多种配置方式，优先级如下：
   "restfulToolkit.excludePaths": [
     "**/src/test/**",
     "**/target/**",
-    "**/build/**"
+    "**/build/**",
+    "**/.gradle/**",
+    "**/node_modules/**"
   ],
   "restfulToolkit.maxResults": 100
 }
 ```
 
----
+| 设置 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `restfulToolkit.scanPaths` | `array` | `["**/src/main/java/**/*.java", "**/src/main/kotlin/**/*.kt"]` | 需要扫描的文件 glob 模式 |
+| `restfulToolkit.excludePaths` | `array` | `["**/src/test/**", "**/target/**", "**/build/**", "**/.gradle/**", "**/node_modules/**"]` | 排除的 glob 模式，按文件所属工作区的相对路径匹配 |
+| `restfulToolkit.maxResults` | `number` | `100` | 搜索结果上限，限制在 1–1000 |
+| `restfulToolkit.copyNameFormat` | `string` | 未设置 | 复制参数时强制使用 `camelCase` 或 `snake_case`；未设置时按参数名自动推断 |
+| `restfulToolkit.baseUrl` | `string` | `""` | 生成 URL / cURL 使用的 Base URL；留空时自动检测 |
 
-### 方式 2：项目配置文件（团队共享）
+### 项目配置文件
 
-**创建配置文件**：
-
-按 `Ctrl+Shift+P` → 输入 "**RestfulToolkit: Create Project Config File**"
-
-这会在项目根目录创建 `.restful-toolkit.json` 文件：
+运行命令 `RestfulToolkit: 创建项目配置文件`，会在工作区根目录生成 `.restful-toolkit.json`；多根工作区会让你选择目标文件夹。也可以手动创建：
 
 ```json
 {
@@ -64,323 +59,41 @@ RestfulToolkit 支持多种配置方式，优先级如下：
     "**/node_modules/**"
   ],
   "maxResults": 100,
-  "_comment": "RestfulToolkit project configuration. Override default scan settings here."
+  "baseUrl": "http://localhost:8080/api",
+  "copyNameFormat": "snake_case"
 }
 ```
 
-**优点**：
-- ✅ 可以提交到 Git，团队共享配置
-- ✅ 不同项目可以有不同配置
-- ✅ 优先级高于默认配置
+- 字段与 VS Code 设置同名，不需要 `restfulToolkit.` 前缀，五个字段全部受支持。
+- 文件可提交到 Git，供团队共享。
+- 只从工作区文件夹根目录读取：`project-root/.restful-toolkit.json` 有效，`project-root/submodule/.restful-toolkit.json` 不会被该根加载。
+- 创建、修改或删除 `.restful-toolkit.json` 会自动重载配置并刷新端点；配置解析会校验字段类型并忽略未知字段。
 
----
+## 默认配置
 
-## 📂 默认配置
+`src/config/ScanConfig.ts` 的 `DEFAULT_CONFIG` 是默认值的唯一来源，支持单模块、多模块 Maven/Gradle 与多层嵌套项目。`excludePaths` 使用相对所属工作区的路径匹配，因此 `module/build/**` 与 `**/build/**` 都可以用于多模块项目。
 
-**当前默认配置支持**：
+## Base URL 解析顺序
 
-### Scan Paths（扫描路径）
-```json
-[
-  "**/src/main/java/**/*.java",
-  "**/src/main/kotlin/**/*.kt"
-]
-```
+1. `restfulToolkit.baseUrl` VS Code 设置
+2. 当前资源所属工作区文件夹的 `.restful-toolkit.json`
+3. Spring 配置文件：`application.yml`、`application.properties`、`bootstrap.yml` 及 profile 专用文件（遵守 `spring.profiles.active`，多模块项目优先就近子模块，只读取顶层 `server:` 配置）
+4. 默认值 `http://localhost:8080`
 
-**支持的项目类型**：
-- ✅ 单模块 Maven 项目
-- ✅ 多模块 Maven 项目（如 spring-ai-project）
-- ✅ Gradle 项目
-- ✅ 多层级嵌套项目
+自动检测结果只保存在当前会话内存中，相关 Spring 配置文件变化时失效并重新读取。
 
-### Exclude Paths（排除路径）
-```json
-[
-  "**/src/test/**",
-  "**/target/**",
-  "**/build/**",
-  "**/.gradle/**",
-  "**/node_modules/**"
-]
-```
+## 配置生效方式
 
-排除模式按文件所属工作区的相对路径应用于扫描与实时 watcher，因此 `module/build/**` 与 `**/build/**` 均可用于多模块项目。
+- **修改 VS Code 设置**：立即重载。仅扫描范围（`scanPaths` / `excludePaths`）变化会触发重扫，其他设置在下一次操作时生效。
+- **修改 `.restful-toolkit.json`**：自动重载并刷新端点。
+- **需要手动重建索引**：运行 `RestfulToolkit: 刷新端点（增量/全量）`，按需选择增量或全量。
 
----
+## 调试
 
-## 🎯 常见配置场景
+打开输出面板（`Ctrl+Shift+U` 或命令 `View: Toggle Output`），选择 **RestfulToolkit** 通道，日志会包含当前生效的 `scanPaths`、扫描模式与汇总统计。
 
-### 场景 1：多模块 Maven 项目
+## 相关文档
 
-**默认配置已支持**，无需修改：
-
-```bash
-spring-ai-project/
-├── spring-ai-chat/src/main/java/
-├── spring-ai-vector/src/main/java/
-└── spring-ai-mcp/src/main/java/
-```
-
-✅ 使用默认配置即可自动扫描所有模块
-
----
-
-### 场景 2：只扫描特定模块
-
-**配置示例**：
-
-```json
-{
-  "restfulToolkit.scanPaths": [
-    "spring-ai-chat/src/main/java/**/*.java",
-    "spring-ai-vector/src/main/java/**/*.java"
-  ]
-}
-```
-
-**或创建 `.restful-toolkit.json`**：
-
-```json
-{
-  "scanPaths": [
-    "spring-ai-chat/src/main/java/**/*.java",
-    "spring-ai-vector/src/main/java/**/*.java"
-  ]
-}
-```
-
----
-
-### 场景 3：包含 Kotlin 文件
-
-**默认配置已包含**：
-
-```json
-[
-  "**/src/main/java/**/*.java",
-  "**/src/main/kotlin/**/*.kt"  // ✅ 已包含 Kotlin
-]
-```
-
----
-
-### 场景 4：Gradle 项目
-
-**默认配置支持**，Gradle 项目结构：
-
-```bash
-project/
-├── module1/src/main/java/
-├── module2/src/main/java/
-└── build.gradle
-```
-
-✅ 使用默认配置即可
-
----
-
-### 场景 5：自定义排除路径
-
-**排除特定包或目录**：
-
-```json
-{
-  "restfulToolkit.excludePaths": [
-    "**/src/test/**",
-    "**/target/**",
-    "**/build/**",
-    "**/legacy/**",  // 排除 legacy 代码
-    "**/generated/**" // 排除生成的代码
-  ]
-}
-```
-
----
-
-## 🔄 配置生效方式
-
-### 修改 VS Code Settings 后
-
-1. **自动生效**：配置保存后立即生效
-2. **重新扫描**：
-   - 按 `Ctrl+Shift+P`
-   - 输入 "RestfulToolkit: Refresh Endpoints"
-
----
-
-### 创建项目配置文件后
-
-1. **自动加载**：扩展激活时自动加载 `.restful-toolkit.json`
-2. **重新扫描**：
-   - 按 `Ctrl+Shift+P`
-   - 输入 "RestfulToolkit: Refresh Endpoints"
-
----
-
-## 📝 配置文件格式
-
-### `.restful-toolkit.json` 结构
-
-```json
-{
-  "scanPaths": [
-    "pattern1",
-    "pattern2"
-  ],
-  "excludePaths": [
-    "pattern1",
-    "pattern2"
-  ],
-  "maxResults": 100
-}
-```
-
-### Glob 模式说明
-
-| 模式 | 说明 | 示例 |
-|------|------|------|
-| `**` | 匹配任意层级目录 | `**/src/main/java` → 匹配所有 src/main/java |
-| `*` | 匹配单层任意字符 | `*.java` → 匹配所有 Java 文件 |
-| `**/*.java` | 匹配任意层级下的 Java 文件 | 所有目录下的 Java 文件 |
-
----
-
-## ✅ 统一配置管理优势
-
-### 之前的问题
-
-- ❌ package.json 配置默认值
-- ❌ TypeScript 代码硬编码 fallback 值
-- ❌ 两处配置不一致导致问题
-- ❌ 修改一处需要同时修改多处
-
-### 现在的优势
-
-- ✅ **单点维护**：所有默认配置在 `src/config/ScanConfig.ts`
-- ✅ **自动同步**：package.json 和代码引用同一配置源
-- ✅ **灵活配置**：支持 VS Code settings + 项目配置文件
-- ✅ **团队共享**：项目配置文件可提交 Git
-
----
-
-## 🚀 快速开始
-
-### 使用默认配置（无需配置）
-
-1. ✅ 打开任意 Java/Kotlin 项目
-2. ✅ 自动扫描（单模块和多模块都支持）
-3. ✅ 按 `Ctrl+Alt+N` 搜索端点
-
----
-
-### 自定义配置
-
-1. 按 `Ctrl+Shift+P`
-2. 输入 "**RestfulToolkit: Create Project Config File**"
-3. 编辑 `.restful-toolkit.json`
-4. 按 `Ctrl+Shift+P` → "RestfulToolkit: Refresh Endpoints"
-
----
-
-## 📖 配置示例
-
-### 最小配置（使用默认值）
-
-**不需要任何配置文件！** 默认配置已支持大部分项目。
-
----
-
-### 团队共享配置
-
-```json
-{
-  "scanPaths": [
-    "**/src/main/java/**/*.java"
-  ],
-  "excludePaths": [
-    "**/src/test/**",
-    "**/target/**"
-  ],
-  "maxResults": 50
-}
-```
-
-提交到 Git，团队成员共享同一配置。
-
----
-
-### 大型项目优化配置
-
-```json
-{
-  "scanPaths": [
-    "module-core/src/main/java/**/*.java",
-    "module-api/src/main/java/**/*.java"
-  ],
-  "excludePaths": [
-    "**/target/**",
-    "**/build/**",
-    "**/generated/**"
-  ],
-  "maxResults": 200
-}
-```
-
-只扫描核心模块，提高扫描速度。
-
----
-
-## 🔍 配置调试
-
-### 查看当前生效配置
-
-**打开输出通道**：
-1. 按 `Ctrl+Shift+P`
-2. 输入 "View: Toggle Output"
-3. 选择 "**RestfulToolkit**"
-
-**查看日志**：
-```
-[INFO] Loaded project config from .restful-toolkit.json
-[INFO] Effective scan config: scanPaths=["**/src/main/java/**/*.java"]
-[INFO] Starting workspace scan with patterns: **/src/main/java/**/*.java
-```
-
----
-
-## ⚠️ 注意事项
-
-### 配置冲突
-
-**如果同时配置**：
-- VS Code settings
-- 项目配置文件 `.restful-toolkit.json`
-
-**优先级**：VS Code settings > 项目配置文件 > 默认配置
-
----
-
-### 配置文件位置
-
-**必须在项目根目录**：
-```bash
-project-root/
-├── .restful-toolkit.json  ✅ 正确位置
-├── src/
-└── pom.xml
-
-project-root/submodule/
-└── .restful-toolkit.json  ❌ 错误位置（不会被加载）
-```
-
----
-
-## 📚 相关文档
-
-- [README.md](../readme.md) - 扩展使用指南
-- [CHANGELOG.md](../changelog.md) - 版本更新历史
-- [TESTING_GUIDE.md](TESTING_GUIDE.md) - 测试指南
-
----
-
-**配置系统让你完全掌控扫描行为！** 🎯
+- [README_CN.md](../README_CN.md) — 扩展使用指南
+- [CHANGELOG.md](../CHANGELOG.md) — 版本更新历史
+- [TESTING_GUIDE.md](TESTING_GUIDE.md) — 测试指南

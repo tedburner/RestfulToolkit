@@ -1,8 +1,10 @@
 # RestfulToolkit Optimization Task List
 
+> **归档文档（仅存档）**：本文件记录截至 2026-07-29 的优化任务清单，所有条目均已完成，不代表当前代码状态。当前文档索引见 [../DOCUMENTATION_MANIFEST.md](../DOCUMENTATION_MANIFEST.md)。
+
 Last updated: 2026-07-29
 
-This document tracks the core-code optimization backlog through 2026-07-29; all listed items are done. The current review backlog and its implementation status live in `LOGIC_PERFORMANCE_REVIEW_2026-10-25.md`, so new work should start there instead of extending this list.
+This document tracks the core-code optimization backlog through 2026-07-29; all listed items are done. The later review record lives in `docs/archive/LOGIC_PERFORMANCE_REVIEW_2026-10-25.md` and is also archived.
 
 ## Scope
 

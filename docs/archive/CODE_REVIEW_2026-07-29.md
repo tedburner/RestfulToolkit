@@ -1,8 +1,10 @@
 # RestfulToolkit 代码审查报告（2026-07-29）
 
+> **归档文档（仅存档）**：本文件记录 2026-07-29 的审查与处置过程，所列问题均已修复或明确处置，不代表当前代码状态。当前文档索引见 [../DOCUMENTATION_MANIFEST.md](../DOCUMENTATION_MANIFEST.md)。
+
 > 审查日期：2026-07-29
 > 审查范围：核心运行时源码（扫描器、缓存/搜索、解析器、参数提取、Base URL 解析、扩展入口、文件监视）
-> 审查方法：源码逐文件阅读 + 与 `docs/CODE_AUDIT_2026-06-01.md`、`docs/OPTIMIZATION_PLAN.md` 交叉比对
+> 审查方法：源码逐文件阅读 + 与 `docs/archive/CODE_AUDIT_2026-06-01.md`、`docs/archive/OPTIMIZATION_PLAN.md` 交叉比对
 > 状态：已结合实际代码复核并完成可执行修复；原始发现与方案保留在下文作为审查记录
 
 ---
@@ -46,7 +48,7 @@
 **事实依据**：
 - `src/commands/CopyEndpointParametersCommand.ts:18-21` 构造函数中 `new ParameterExtractor()` → `new DtoFieldExtractor()`
 - `src/extension.ts:214` 每次命令回调中 `const cmd = new CopyEndpointParametersCommand()`，即每次命令执行都创建全新实例
-- `docs/OPTIMIZATION_PLAN.md` OPT-003 明确记载：「Command-Lifecycle Cache」——缓存设计意图就是单次命令生命周期内有效
+- `docs/archive/OPTIMIZATION_PLAN.md` OPT-003 明确记载：「Command-Lifecycle Cache」——缓存设计意图就是单次命令生命周期内有效
 
 **结论**：`dtoFileCache` / `sanitizedContentCache` / `directFieldsCache` 三个 Map 随命令结束、实例被 GC 而自然释放，不存在跨命令的陈旧数据问题。命令执行期间用户无法同时编辑文件（QuickPick 是模态的），单次命令内的缓存不失效不构成实际问题。
 
@@ -406,8 +408,8 @@ progressThrottleMs: 200,
 | `src/extractor/ParameterExtractor.ts` | 335 | 参数提取入口 |
 | `src/commands/CopyEndpointParametersCommand.ts` | 134 | 复制参数命令（验证 DTO 缓存生命周期）|
 | `src/extension.ts` | 281 | 扩展入口 + 生命周期 + 命令注册 |
-| `docs/OPTIMIZATION_PLAN.md` | 129 | 优化任务跟踪（交叉比对）|
-| `docs/CODE_AUDIT_2026-06-01.md` | 612 | 前次审查报告（交叉比对）|
+| `docs/archive/OPTIMIZATION_PLAN.md` | 129 | 优化任务跟踪（交叉比对）|
+| `docs/archive/CODE_AUDIT_2026-06-01.md` | 612 | 前次审查报告（交叉比对）|
 
 ---
 
